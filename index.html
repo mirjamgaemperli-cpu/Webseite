@@ -27,6 +27,13 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
 .t-puff{opacity:0;animation:t-puff 3.2s linear infinite}@keyframes t-puff{0%,44%{opacity:0}47%{opacity:1}60%,100%{opacity:0}}
 .t-swing{transform-box:view-box;transform-origin:200px 250px;animation:t-swing 3.2s ease-out infinite}@keyframes t-swing{0%{transform:rotate(-8deg)}8%{transform:rotate(4deg)}20%,100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){.t-ball,.t-puff,.t-swing{animation:none}}
+.m-only{display:none}
+@media (max-width:640px){.m-head{padding:16px 20px!important}.m-nav{flex-wrap:nowrap!important;overflow-x:auto;gap:2px!important;font-size:13.5px!important;width:100%;scrollbar-width:none;justify-content:space-between}.m-nav a{padding:8px 7px!important;white-space:nowrap}.m-nav a:last-child{padding:8px 12px!important}
+.m-hide{display:none}.m-only{display:block}.m-hero{padding:24px 20px 8px!important;gap:40px!important}
+.m-pano{overflow-x:auto;scrollbar-width:none;margin-bottom:-56px}.m-pano svg{width:1100px!important;height:320px!important;max-width:none}
+.m-sec{padding:64px 20px!important}#angebot{padding-top:24px!important;position:relative}.knife .k-note{display:none}.m-sec2{padding:0 20px 64px!important}
+.fp-board{min-width:0!important}.fp-row,.fp-head{grid-template-columns:72px minmax(0,1fr)!important;gap:12px!important}.fp-row>:first-child{font-size:16px!important}.fp-row>:nth-child(3){grid-column:2}.fp-head>:nth-child(3){display:none}
+.knife text{font-size:54px}.card{min-height:0!important}}
 .card:hover{transform:rotate(-1deg) translateY(-4px)}
 </style>
 <style>html{scroll-behavior:smooth}</style>
@@ -35,14 +42,14 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
 <div style="font-family:'DM Sans',system-ui,sans-serif;color:#1E0A1C;background:#F8E6E8;min-height:100vh">
 
 <!-- NAV -->
-<header style="max-width:1200px;margin:0 auto;padding:24px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+<header class="m-head" style="max-width:1200px;margin:0 auto;padding:24px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
   <a href="#top" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#1E0A1C">
     <span aria-hidden="true" style="width:28px;height:28px;border-radius:6px;background:#D52B1E;display:grid;place-items:center">
       <svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z" fill="#fff"/></svg>
     </span>
     <span style="font-family:'Gloock',serif;font-size:22px">Mirjam Gämperli</span>
   </a>
-  <nav style="display:flex;flex-wrap:wrap;gap:8px;font-weight:500;font-size:15px">
+  <nav class="m-nav" style="display:flex;flex-wrap:wrap;gap:8px;font-weight:500;font-size:15px">
     <a href="#angebot" style="padding:10px 14px;text-decoration:none">Sackmesser</a>
     <a href="#fahrplan" style="padding:10px 14px;text-decoration:none">Fahrplan</a>
     <a href="#kanaele" style="padding:10px 14px;text-decoration:none">Kanäle</a>
@@ -52,11 +59,11 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
 </header>
 
 <!-- HERO -->
-<section id="top" style="max-width:1200px;margin:0 auto;padding:48px 32px 16px;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
+<section id="top" class="m-hero" style="max-width:1200px;margin:0 auto;padding:48px 32px 16px;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
   <div style="flex:999 1 520px;min-width:0">
     <div style="display:flex;align-items:flex-end;gap:6px;margin:0 0 8px 4px">
       <p style="margin:0;font-family:'Caveat',cursive;font-weight:700;font-size:40px;line-height:1;color:#8B4A80;transform:rotate(-4deg)">Grüezi mitenand!</p>
-      <svg width="70" height="48" viewBox="0 0 70 48" aria-hidden="true" style="margin-bottom:-18px"><path d="M4 6 C26 4 46 14 52 38 M52 38 L42 30 M52 38 L58 26" fill="none" stroke="#8B4A80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg width="70" height="48" viewBox="0 0 70 48" aria-hidden="true" class="m-hide" style="margin-bottom:-18px"><path d="M4 6 C26 4 46 14 52 38 M52 38 L42 30 M52 38 L58 26" fill="none" stroke="#8B4A80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <h1 style="margin:0;font-family:'Gloock',serif;font-weight:400;font-size:clamp(48px,7vw,92px);line-height:.98;color:#1E0A1C">Ich mach Digitales <span style="color:#8B4A80;font-style:italic">eifach.</span></h1>
     <p style="margin:28px 0 0;max-width:560px;font-size:19px;line-height:1.6;color:#4A1745">Ich bin Mirjam, Projektmanagerin mit Ostschweizer Wurzeln aus Flawil, zuhause im Oberaargau und seit Oktober 2026 ortsunabhängig unterwegs. Ich helfe KMU, Selbständigen und Neugierigen, Websites, Abläufe und KI so einzusetzen, dass sie wirklich Zeit sparen.</p>
@@ -83,7 +90,9 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
 </section>
 
 <!-- ALPENPANORAMA -->
-<div style="line-height:0;background:#F8E6E8">
+<div style="position:relative;background:#F8E6E8">
+<span class="m-only" aria-hidden="true" style="position:absolute;left:16px;top:8px;z-index:1;font-family:'Caveat',cursive;font-weight:700;font-size:22px;color:#8B4A80">← wisch mich →</span>
+<div class="m-pano" style="line-height:0">
   <svg viewBox="0 0 1440 420" width="100%" height="420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Skizze: Alpenpanorama mit Matterhorn, Steinbock und Wanderwegweiser">
     <defs>
       <filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
@@ -195,16 +204,17 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
     </a>
   </svg>
 </div>
+</div>
 
 <!-- SACKMESSER -->
-<section id="angebot" style="background:#4A1745;color:#F8E6E8;padding:96px 32px 160px">
+<section id="angebot" class="m-sec" style="background:#4A1745;color:#F8E6E8;padding:96px 32px 160px">
   <div style="max-width:1200px;margin:0 auto">
     <p style="margin:0;color:#D9A3AE;font-weight:700;letter-spacing:.12em;font-size:14px">WIE ICH DICH UNTERSTÜTZE</p>
     <h2 style="margin:12px 0 0;font-family:'Gloock',serif;font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.05">Mein Sackmesser für dein Business</h2>
     <p style="margin:16px 0 0;max-width:620px;font-size:18px;line-height:1.6;color:#F8E6E8">Ein Werkzeug für jede Herausforderung.</p>
     <div style="margin-top:56px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
       <div style="flex:1 1 460px;min-width:0;max-width:600px">
-        <svg viewBox="0 0 1000 1000" width="100%" role="group" aria-label="Sackmesser: Werkzeug anklicken" style="display:block;overflow:visible;max-width:560px;margin:0 auto">
+        <svg class="knife" viewBox="0 0 1000 1000" width="100%" role="group" aria-label="Sackmesser: Werkzeug anklicken" style="display:block;overflow:visible;max-width:560px;margin:0 auto">
           <image href="sackmesser.webp" x="0" y="0" width="1000" height="1000"/>
           <a href="#angebot" class="tool" data-tool="0" aria-label="Websites">
             <ellipse cx="740" cy="560" rx="260" ry="36" transform="rotate(95 740 560)" fill="rgba(248,230,232,.10)" stroke="#F8E6E8" stroke-width="4" stroke-dasharray="12 10"/>
@@ -231,7 +241,7 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
             <path d="M220 925 L330 870" fill="none" stroke="#D9A3AE" stroke-width="3.5" stroke-linecap="round"/>
             <text x="20" y="965" text-anchor="start" font-family="Caveat, cursive" font-size="46" font-weight="700" fill="#D9A3AE">Ortsunabhängig</text>
           </a>
-          <text x="10" y="62" font-family="Caveat, cursive" font-size="44" font-weight="700" fill="#D9A3AE" transform="rotate(-4 10 62)">Klapp eines aus!</text>
+          <text class="k-note" x="10" y="62" font-family="Caveat, cursive" font-size="44" font-weight="700" fill="#D9A3AE" transform="rotate(-4 10 62)">Klapp eines aus!</text>
         </svg>
       </div>
       <div style="flex:1 1 420px;min-width:0;background:#1E0A1C;border-radius:28px;padding:40px">
@@ -253,46 +263,46 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
 </section>
 
 <!-- FAHRPLAN -->
-<section id="fahrplan" style="max-width:1200px;margin:0 auto;padding:96px 32px">
+<section id="fahrplan" class="m-sec" style="max-width:1200px;margin:0 auto;padding:96px 32px">
   <p style="margin:0;color:#8B4A80;font-weight:700;letter-spacing:.12em;font-size:14px">MEIN WEG</p>
   <h2 style="margin:12px 0 0;font-family:'Gloock',serif;font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.05">Fahrplan, pünktlich wie die SBB</h2>
   <div style="margin-top:40px;background:#1E0A1C;border-radius:20px;padding:12px 28px;overflow-x:auto">
-    <div style="min-width:680px;font-family:'JetBrains Mono',monospace">
-      <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:16px 0;border-bottom:1px solid #4A1745;color:#D9A3AE;font-size:12px;letter-spacing:.12em">
+    <div class="fp-board" style="min-width:680px;font-family:'JetBrains Mono',monospace">
+      <div class="fp-head" style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:16px 0;border-bottom:1px solid #4A1745;color:#D9A3AE;font-size:12px;letter-spacing:.12em">
         <span>ABFAHRT</span><span>RICHTUNG</span><span>HINWEIS</span>
       </div>
       
-        <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
+        <div class="fp-row" style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
           <span style="color:#F8E6E8;font-size:22px;font-weight:700">2019</span>
           <span style="color:#F8E6E8;font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.4"><strong>Basel</strong><br><span style="color:#D9A3AE;font-size:15px">bardusch AG, Leiterin Support, Sicherheit und Umwelt</span></span>
           <span style="color:#D9A3AE;font-size:14px">Erste Führung</span>
         </div>
       
-        <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
+        <div class="fp-row" style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
           <span style="color:#F8E6E8;font-size:22px;font-weight:700">2022</span>
           <span style="color:#F8E6E8;font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.4"><strong>Kirchberg BE</strong><br><span style="color:#D9A3AE;font-size:15px">Selecta, seit 2026 Senior Projektmanagerin</span></span>
           <span style="color:#D9A3AE;font-size:14px">IPMA Level C</span>
         </div>
       
-        <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
+        <div class="fp-row" style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
           <span style="color:#F8E6E8;font-size:22px;font-weight:700">2024</span>
           <span style="color:#F8E6E8;font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.4"><strong>Weltreise</strong><br><span style="color:#D9A3AE;font-size:15px">7 Monate: Südamerika, USA, Australien, Asien bis Japan</span></span>
           <span style="color:#D9A3AE;font-size:14px">Horizont erweitert</span>
         </div>
       
-        <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
+        <div class="fp-row" style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
           <span style="color:#F8E6E8;font-size:22px;font-weight:700">10.2026</span>
           <span style="color:#F8E6E8;font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.4"><strong>Unterwegs</strong><br><span style="color:#D9A3AE;font-size:15px">Ortsunabhängig unterwegs, mit dem Laptop im Gepäck</span></span>
           <span style="color:#D9A3AE;font-size:14px">Abfahrt</span>
         </div>
       
-        <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
+        <div class="fp-row" style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
           <span style="color:#F8E6E8;font-size:22px;font-weight:700">11.2026</span>
           <span style="color:#F8E6E8;font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.4"><strong>TechNinjas</strong><br><span style="color:#D9A3AE;font-size:15px">Mitgründerin mit Patrick: Websites und Automatisierung für KMU</span></span>
           <span style="color:#D9A3AE;font-size:14px">Einsteigen bitte</span>
         </div>
       
-        <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
+        <div class="fp-row" style="display:grid;grid-template-columns:120px minmax(0,1fr) 170px;gap:24px;padding:20px 0;border-bottom:1px solid #4A1745;align-items:baseline">
           <span style="color:#F8E6E8;font-size:22px;font-weight:700">01.2027</span>
           <span style="color:#F8E6E8;font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.4"><strong>Überall</strong><br><span style="color:#D9A3AE;font-size:15px">Vollzeit selbständig, weiterhin ortsunabhängig</span></span>
           <span style="color:#D9A3AE;font-size:14px">Pünktlich</span>
@@ -303,7 +313,7 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
 </section>
 
 <!-- ABSEITS VOM LAPTOP -->
-<section id="abseits" style="max-width:1200px;margin:0 auto;padding:0 32px 96px">
+<section id="abseits" class="m-sec2" style="max-width:1200px;margin:0 auto;padding:0 32px 96px">
   <p style="margin:0;color:#8B4A80;font-weight:700;letter-spacing:.12em;font-size:14px">WAS MICH AUSMACHT</p>
   <h2 style="margin:12px 0 0;font-family:'Gloock',serif;font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.05">Abseits vom Laptop</h2>
   <div style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px">
@@ -404,7 +414,7 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
 </section>
 
 <!-- KANAELE -->
-<section id="kanaele" style="background:#D9A3AE;padding:96px 32px">
+<section id="kanaele" class="m-sec" style="background:#D9A3AE;padding:96px 32px">
   <div style="max-width:1200px;margin:0 auto">
     <p style="margin:0;color:#4A1745;font-weight:700;letter-spacing:.12em;font-size:14px">POSTKARTEN AUS DEM INTERNET</p>
     <h2 style="margin:12px 0 0;font-family:'Gloock',serif;font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.05">Hier findest du mich</h2>
@@ -465,7 +475,7 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
 </section>
 
 <!-- KONTAKT -->
-<section id="kontakt" style="background:#1E0A1C;color:#F8E6E8;padding:112px 32px 48px">
+<section id="kontakt" class="m-sec" style="background:#1E0A1C;color:#F8E6E8;padding:112px 32px 48px">
   <div style="max-width:1200px;margin:0 auto">
     <p style="margin:0;color:#D9A3AE;font-weight:700;letter-spacing:.12em;font-size:14px">CHUNNSCH MIT?</p>
     <h2 style="margin:12px 0 0;max-width:820px;font-family:'Gloock',serif;font-weight:400;font-size:clamp(44px,6vw,84px);line-height:1">Lass uns öppis <span style="color:#D9A3AE;font-style:italic">eifach</span> mache.</h2>
@@ -501,6 +511,7 @@ a{color:#4A1745}a:hover{color:#1E0A1C}
     var tmpl=tpl.cloneNode(true); ul.innerHTML='';
     d.points.forEach(function(pt){var li=tmpl.cloneNode(true); li.lastChild.textContent=pt; ul.appendChild(li);});
   }
+  var pn=document.querySelector('.m-pano'); if(pn&&pn.scrollWidth>pn.clientWidth) pn.scrollLeft=(pn.scrollWidth-pn.clientWidth)*0.5;
   tools.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();select(+a.getAttribute('data-tool'));});});
 })();
 </script>
