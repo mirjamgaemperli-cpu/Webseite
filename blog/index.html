@@ -9,39 +9,36 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <meta name="theme-color" content="#14213d" />
+  <meta name="theme-color" content="#4A1745" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" />
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="/blog/blog.css" />
 </head>
 <body class="page-blog">
 
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a class="nav-logo" href="/">Mirjam Gämperli</a>
-      <nav aria-label="Hauptnavigation">
-        <ul class="nav-links" id="navLinks">
-          <li><a href="/#about">Über mich</a></li>
-          <li><a href="/#what-i-do">Was ich mache</a></li>
-          <li><a href="/#education">Werdegang</a></li>
-          <li><a href="/blog/" aria-current="page">Blog</a></li>
-          <li><a href="/#contact" class="nav-cta">Kontakt</a></li>
-        </ul>
-      </nav>
-      <button class="nav-toggle" id="navToggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navLinks">
-        <span></span><span></span>
-      </button>
-    </div>
+  <header class="site-header">
+    <a class="logo" href="/" aria-label="Zur Startseite">
+      <span class="logo-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z" fill="#fff"/></svg></span>
+      <span class="logo-name">Mirjam Gämperli</span>
+    </a>
+    <nav class="site-nav" aria-label="Hauptnavigation">
+      <a href="/#angebot">Sackmesser</a>
+      <a href="/#fahrplan">Fahrplan</a>
+      <a href="/#kanaele">Kanäle</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/#kontakt" class="cta">Kontakt</a>
+    </nav>
   </header>
 
   <main id="inhalt">
     <section class="blog-head">
       <div class="container">
-        <h1 class="blog-title">Blog</h1>
-        <p class="blog-intro">Gedanken zu Projektmanagement, Selbständigkeit, Tennis und Reisen. Geschrieben, wenn mich etwas beschäftigt.</p>
+        <p class="note hand">Notizen von unterwegs</p>
+        <h1>Blog</h1>
+        <p class="intro">Gedanken zu Projektmanagement, Selbständigkeit, Tennis und Reisen. Geschrieben, wenn mich etwas beschäftigt.</p>
       </div>
     </section>
 
@@ -50,20 +47,22 @@
         <!-- Neue Beiträge zuoberst einfügen. Vorlage für einen Eintrag:
         <article class="post-card">
           <a href="/blog/dateiname.html">
+            <span class="stamp" aria-hidden="true">02</span>
             <time datetime="2026-11-01">1. November 2026</time>
             <h2>Titel des Beitrags</h2>
             <p>Ein bis zwei Sätze, worum es geht.</p>
-            <span class="post-more">Weiterlesen</span>
+            <span class="more">Weiterlesen →</span>
           </a>
         </article>
         -->
         <div class="post-list">
           <article class="post-card">
             <a href="/blog/schritt-in-die-selbstaendigkeit.html">
+              <span class="stamp" aria-hidden="true">01</span>
               <time datetime="2026-10-28">28. Oktober 2026</time>
               <h2>Vom Konzern in die Selbständigkeit</h2>
               <p>Warum ich nach Jahren im Projektmanagement den Schritt wage, wie ich ihn angehe und was ich bisher gelernt habe.</p>
-              <span class="post-more">Weiterlesen</span>
+              <span class="more">Weiterlesen →</span>
             </a>
           </article>
         </div>
@@ -71,13 +70,12 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>© 2026 Mirjam Gämperli</span>
-      <span>Made by <a href="https://techninjas.ch" target="_blank" rel="noopener noreferrer">techninjas.ch</a></span>
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 Mirjam Gämperli · mirjamgaemperli.com</span>
+      <span>Erstellt von <a href="https://techninjas.ch">TechNinjas</a></span>
     </div>
   </footer>
 
-  <script src="/script.js"></script>
 </body>
 </html>
