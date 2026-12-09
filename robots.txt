@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /blog/vorlage.html
+
+Sitemap: https://mirjamgaemperli.com/sitemap.xml
