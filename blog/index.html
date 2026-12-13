@@ -45,7 +45,7 @@
     <section class="blog-list-wrap">
       <div class="container">
         <!-- Neue Beiträge zuoberst einfügen. Vorlage für einen Eintrag:
-        <article class="post-card">
+        <article class="post-card" data-kategorie="selbstaendigkeit">
           <a href="/blog/dateiname.html">
             <span class="stamp" aria-hidden="true">02</span>
             <time datetime="2026-11-01">1. November 2026</time>
@@ -55,119 +55,137 @@
           </a>
         </article>
         -->
+        <nav class="kat-filter" aria-label="Kategorien">
+          <a href="/blog/" data-filter="alle" aria-current="true">Alle</a>
+          <a href="/blog/#ki-adventskalender" data-filter="ki-adventskalender">KI-Adventskalender</a>
+          <a href="/blog/#selbstaendigkeit" data-filter="selbstaendigkeit">Selbständigkeit</a>
+        </nav>
         <div class="post-list">
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-12-linkedin-profil-optimieren.html">
               <span class="stamp" aria-hidden="true">12</span>
               <time datetime="2026-12-12">12. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Mein LinkedIn-Profil mit KI optimiert</h2>
               <p>Halbzeit: Claude analysiert mein LinkedIn-Profil, passt es direkt an und gestaltet einen neuen Banner.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-11-excel-163000-zeilen.html">
               <span class="stamp" aria-hidden="true">11</span>
               <time datetime="2026-12-11">11. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>163&#x27;000 Zeilen Excel mit KI auswerten</h2>
               <p>Eine Masterliste mit 163&#x27;000 Zeilen: Claude erstellt in 3,5 Minuten ein Excel-File pro Verkäufer.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-10-website-bei-bing-eintragen.html">
               <span class="stamp" aria-hidden="true">10</span>
               <time datetime="2026-12-10">10. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Website bei Bing eintragen: Claude übernimmt den Import</h2>
               <p>Nach Google kommt Bing: Claude meldet meine Website bei den Bing Webmaster Tools an, inklusive Sitemap.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-09-google-search-console.html">
               <span class="stamp" aria-hidden="true">09</span>
               <time datetime="2026-12-09">9. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Google Search Console mit Claude einrichten</h2>
               <p>Findet Google meine neue Website? Claude bereitet alles vor, ich reiche die Sitemap ein.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-08-website-live-mit-vercel.html">
               <span class="stamp" aria-hidden="true">08</span>
               <time datetime="2026-12-08">8. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Mein KI-Mockup geht live</h2>
               <p>Aus dem Mockup wird eine echte Website: Claude baut sie, GitHub und Vercel bringen sie online.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-07-website-mockup-claude-design.html">
               <span class="stamp" aria-hidden="true">07</span>
               <time datetime="2026-12-07">7. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Meine persönliche Website mit KI entwerfen</h2>
               <p>Mit Claude Design entsteht der Entwurf für diese Website: Sackmesser, SBB-Fahrplan, Matterhorn und Steinbock.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-06-gewinnspiel-auslosung.html">
               <span class="stamp" aria-hidden="true">06</span>
               <time datetime="2026-12-06">6. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Gewinnspiel-Auslosung mit KI automatisieren</h2>
               <p>Kommentare und Story-Erwähnungen zählen, ohne alles abzuschreiben: Claude hilft bei unserer Gewinnspiel-Auslosung.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-05-echte-android-app.html">
               <span class="stamp" aria-hidden="true">05</span>
               <time datetime="2026-12-05">5. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Aus meiner Web-App wird eine echte Android-App</h2>
               <p>Mein Menü-Übersetzer wird zur echten Android-App mit eigenem Icon. Und dann blockiert das Handy die Installation.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-04-erste-app-ohne-it-wissen.html">
               <span class="stamp" aria-hidden="true">04</span>
               <time datetime="2026-12-04">4. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Meine erste App mit KI, ohne IT-Wissen</h2>
               <p>Aus der Übersetzungs-Idee wird eine eigene Web-App: Speisekarte fotografieren, alles auf Deutsch bekommen.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-03-uebersetzen-in-vietnam.html">
               <span class="stamp" aria-hidden="true">03</span>
               <time datetime="2026-12-03">3. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Ich lasse KI in Vietnam für mich übersetzen</h2>
               <p>Speisekarte und Shampoo-Regal in Vietnam: Ich teste, wie gut KI im Alltag im Ausland übersetzt.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-02-instagram-profil.html">
               <span class="stamp" aria-hidden="true">02</span>
               <time datetime="2026-12-02">2. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Ich lasse KI mein Instagram-Profil optimieren</h2>
               <p>Reisen, Tennis, Podcast, TechNinjas: Claude hilft mir, mein Instagram-Profil klar zu positionieren.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="ki-adventskalender">
             <a href="/blog/ki-adventskalender-tag-01-youtube-kanal.html">
               <span class="stamp" aria-hidden="true">01</span>
               <time datetime="2026-12-01">1. Dezember 2026</time>
+              <span class="kat">KI-Adventskalender</span>
               <h2>Ich lasse KI meinen YouTube-Kanal einrichten</h2>
               <p>Zum Start des KI-Adventskalenders richtet Claude meinen YouTube-Kanal ein. Nach rund 10 Minuten ist er live.</p>
               <span class="more">Video ansehen →</span>
             </a>
           </article>
-          <article class="post-card">
+          <article class="post-card" data-kategorie="selbstaendigkeit">
             <a href="/blog/schritt-in-die-selbstaendigkeit.html">
               <span class="stamp" aria-hidden="true">01</span>
               <time datetime="2026-10-28">28. Oktober 2026</time>
+              <span class="kat">Selbständigkeit</span>
               <h2>Vom Konzern in die Selbständigkeit</h2>
               <p>Warum ich nach Jahren im Projektmanagement den Schritt wage, wie ich ihn angehe und was ich bisher gelernt habe.</p>
               <span class="more">Weiterlesen →</span>
@@ -185,5 +203,6 @@
     </div>
   </footer>
 
+  <script src="/blog/kategorien.js" defer></script>
 </body>
 </html>
