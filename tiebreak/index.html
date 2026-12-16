@@ -127,6 +127,11 @@ const Q=[
  {q:"Wie viele Grand-Slam-Titel holte Roger Federer im Einzel?",o:["18","20","24"],a:1},
  {q:"Wie viele Punkte braucht man mindestens, um einen Match-Tiebreak zu gewinnen?",o:["Sieben","Fünfzehn","Zehn"],a:2}
 ];
+const D=[3, 3, 2, 3, 2, 3, 2, 3, 3, 2, 3, 3, 2, 3, 3, 2, 3, 1, 3, 3, 2, 2, 1];
+const mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+let ORD=[];
+const order=()=>{ORD=[3,2,1].flatMap(l=>mix(Q.map((_,k)=>k).filter(k=>D[k]===l)))};
+order();
 const st=document.getElementById('stage'),sm=document.getElementById('sm'),sg=document.getElementById('sg'),stt=document.getElementById('state'),ball=document.getElementById('ball');
 let i=0,me=0,gift=0;
 const done=(a,b)=>a>=10&&a-b>=2;
@@ -168,7 +173,7 @@ const intro=()=>{
 };
 
 const ask=()=>{
- const r=Q[i%Q.length];
+ const r=Q[ORD[i%ORD.length]];
  st.innerHTML=`<section class="card pop" id="c"><p class="kick">${stt.textContent.startsWith('Matchball Mami')?'Matchball!':'Ballwechsel '+(i+1)}</p><h2>${r.q}</h2><div class="opts">${r.o.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}</div><div class="msg" id="m" aria-live="polite"></div></section>`;
  st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b));
  st.querySelector('.opt').focus({preventScroll:true});
@@ -176,9 +181,9 @@ const ask=()=>{
 
 const pick=b=>{
  const k=+b.dataset.k,c=document.getElementById('c'),m=document.getElementById('m');
- if(k!==Q[i%Q.length].a){
+ if(k!==Q[ORD[i%ORD.length]].a){
   const os=st.querySelectorAll('.opt');
-  b.classList.add('wrong');os[Q[i%Q.length].a].classList.add('right');os.forEach(x=>x.disabled=true);
+  b.classList.add('wrong');os[Q[ORD[i%ORD.length]].a].classList.add('right');os.forEach(x=>x.disabled=true);
   gift++;i++;hit(false);score('gift');pock();buzz();setTimeout(()=>{if(!done(gift,me))call('geschenk')},500);
   m.className='msg no';m.textContent=['Netzball! Punkt fürs Geschenk.','Knapp im Aus. Punkt fürs Geschenk!','Doppelfehler! Das Geschenk punktet.'][Math.floor(Math.random()*3)];
   c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
@@ -192,7 +197,7 @@ const pick=b=>{
  setTimeout(win?reveal:ask,1300);
 };
 
-const reset=()=>{i=0;me=0;gift=0;score();intro()};
+const reset=()=>{i=0;me=0;gift=0;order();score();intro()};
 
 const lost=()=>{
  sad();setTimeout(()=>play('niederlage'),900);
