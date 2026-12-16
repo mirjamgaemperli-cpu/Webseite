@@ -125,9 +125,33 @@ const Q=[
  {q:"Wer hat über alle Kategorien (Einzel, Doppel, Mixed) die meisten Grand-Slam-Titel gewonnen?",o:["Martina Navratilova","Margaret Court","Serena Williams"],a:1},
  {q:"Wer spielte das längste Match der Tennisgeschichte?",o:["Isner gegen Anderson","Federer gegen Nadal","Isner gegen Mahut"],a:2},
  {q:"Wie viele Grand-Slam-Titel holte Roger Federer im Einzel?",o:["18","20","24"],a:1},
- {q:"Wie viele Punkte braucht man mindestens, um einen Match-Tiebreak zu gewinnen?",o:["Sieben","Fünfzehn","Zehn"],a:2}
+ {q:"Wie viele Punkte braucht man mindestens, um einen Match-Tiebreak zu gewinnen?",o:["Sieben","Fünfzehn","Zehn"],a:2},
+ {q:"Wie heisst die gotische Kathedrale von Palma de Mallorca?",o:["La Almudena","La Seu","Sagrada Família"],a:1},
+ {q:"Welches Gebirge zieht sich entlang der Nordwestküste Mallorcas und ist UNESCO-Welterbe?",o:["Serra de Tramuntana","Sierra Nevada","Serra de Llevant"],a:0},
+ {q:"Wie heisst der höchste Berg Mallorcas?",o:["Puig de Randa","Teide","Puig Major"],a:2},
+ {q:"Welcher Komponist verbrachte den Winter 1838/39 mit George Sand im Kloster von Valldemossa?",o:["Franz Liszt","Frédéric Chopin","Johannes Brahms"],a:1},
+ {q:"Welche Sprache spricht man auf Mallorca neben Spanisch?",o:["Katalanisch","Portugiesisch","Baskisch"],a:0},
+ {q:"Welche berühmten Höhlen mit unterirdischem See liegen bei Porto Cristo, ganz in der Nähe von Manacor?",o:["Cueva de Nerja","Coves del Drac","Grotta Azzurra"],a:1},
+ {q:"Wofür ist Manacor neben Rafa Nadal auch bekannt?",o:["Uhrenherstellung","Lederschuhe","Künstliche Perlen"],a:2},
+ {q:"Wie oft hat Rafael Nadal die French Open gewonnen?",o:["12 Mal","13 Mal","14 Mal"],a:2},
+ {q:"Wie heisst das Rasenturnier der Herren, das seit 2021 auf Mallorca gespielt wird?",o:["Mallorca Championships","Palma Open","Balearic Masters"],a:0},
+ {q:"Wie schwer muss ein offizieller Tennisball sein?",o:["45 bis 50 Gramm","56 bis 59,4 Gramm","62 bis 66 Gramm"],a:1},
+ {q:"Wie breit ist das Einzelfeld?",o:["8,23 m","10,97 m","9,14 m"],a:0},
+ {q:"Wie hoch ist das Netz direkt an den Netzpfosten?",o:["0,914 m","1,20 m","1,07 m"],a:2},
+ {q:"Wie heisst der Pokal, den der Sieger der French Open bei den Herren erhält?",o:["Coupe Suzanne-Lenglen","Coupe des Mousquetaires","Venus Rosewater Dish"],a:1},
+ {q:"In welchem Jahr wurden in Wimbledon erstmals gelbe statt weisse Bälle verwendet?",o:["1972","1986","1995"],a:1},
+ {q:"Gegen wen gewann Nadal 2022 sein letztes Grand-Slam-Finale in Paris?",o:["Casper Ruud","Dominic Thiem","Novak Djokovic"],a:0},
+ {q:"Wie heisst Rafa Nadals Ehefrau?",o:["Maribel Nadal","Mery Perelló","Ana Ivanović"],a:1},
+ {q:"Welches chemische Element hat das Symbol «W»?",o:["Wasserstoff","Vanadium","Wolfram"],a:2},
+ {q:"Wie viele Knochen hat ein erwachsener Mensch?",o:["186","206","226"],a:1},
+ {q:"Wie heisst die Hauptstadt von Australien?",o:["Canberra","Sydney","Melbourne"],a:0},
+ {q:"Welcher Fluss ist der längste, der ganz in der Schweiz verläuft?",o:["Reuss","Rhone","Aare"],a:2},
+ {q:"Wie viele Herzen hat ein Oktopus?",o:["Eins","Drei","Zwei"],a:1},
+ {q:"In welchem Jahr fiel die Berliner Mauer?",o:["1989","1991","1987"],a:0},
+ {q:"Wer malte «Die Sternennacht»?",o:["Claude Monet","Paul Cézanne","Vincent van Gogh"],a:2},
+ {q:"Wie viele Kantone hat die Schweiz?",o:["24","26","23"],a:1}
 ];
-const D=[3, 3, 2, 3, 2, 3, 2, 3, 3, 2, 3, 3, 2, 3, 3, 2, 3, 1, 3, 3, 2, 2, 1];
+const D=[3, 3, 2, 3, 2, 3, 2, 3, 3, 2, 3, 3, 2, 3, 3, 2, 3, 1, 3, 3, 2, 2, 1,3,3,3,3,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2];
 const mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 let ORD=[];
 const order=()=>{ORD=[3,2,1].flatMap(l=>mix(Q.map((_,k)=>k).filter(k=>D[k]===l)))};
