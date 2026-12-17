@@ -69,7 +69,8 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
 .card h2{font-size:clamp(28px,6.5vw,40px)}
 .card p{margin:12px 0 0;color:var(--mute);max-width:60ch}
 .kick{font-weight:600;color:var(--clay2);font-size:15px;margin:0 0 6px}
-.go{background:#122019;color:#fff;padding:0 28px;margin-top:22px}
+.go{background:var(--ball);color:#18241C;font-size:20px;font-weight:700;min-height:56px;padding:0 34px;margin-top:22px;box-shadow:0 6px 18px rgb(0 0 0/.25);border:2px solid #18241C}
+@media (prefers-color-scheme:dark){.go{border-color:var(--ball)}}
 .opts{display:grid;gap:10px;margin-top:20px}
 .opt{background:transparent;color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);text-align:left;padding:10px 20px;border-radius:14px}
 .opt.right{background:var(--ball);color:#18241C;border-color:var(--ball)}
