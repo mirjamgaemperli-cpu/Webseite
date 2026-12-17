@@ -354,7 +354,8 @@ $('save').addEventListener('click',async()=>{
 });
 /* Start */
 function start(d){
-  texts=d?.texts?.length?d.texts:[mk({text:'Hallo Welt',font:'Bebas Neue',size:170,y:300}),mk({text:'Zieh mich herum',font:'Caveat',size:96,y:1300})];
+  texts=[];draw();
+  texts=d?.texts?.length?d.texts:[mk({text:'Hallo Welt',font:'Bebas Neue',size:170,y:H()/2-70}),mk({text:'Zieh mich herum',font:'Caveat',size:96,y:H()/2+75})];
   sel=Math.min(d?.sel|0,texts.length-1);
   $('undo').disabled=true;upd();texts.forEach(loadFont);document.fonts.ready.then(draw);
 }
