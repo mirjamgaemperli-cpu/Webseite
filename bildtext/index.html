@@ -28,7 +28,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="empty">
 
 <style>
 .nav{position:sticky;top:0;z-index:10;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);padding-top:env(safe-area-inset-top)}
@@ -56,6 +56,15 @@ h1.lt{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:.01em;margin
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 360px;align-items:start;padding-top:20px}.side{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;padding-bottom:16px}}
 h1.lt+.stage{margin-top:12px}
 .stage{background:light-dark(#e5e5ea,#1c1c1e);border-radius:16px;display:grid;place-items:center;padding:10px;min-height:240px;position:relative;overflow:hidden}
+.empty-st{display:grid;justify-items:center;text-align:center;gap:8px;padding:48px 20px}
+.empty-st svg{width:56px;height:56px;color:var(--blue);stroke-width:1.5}
+.empty-st h2{font-size:22px;font-weight:700;margin:4px 0 0}
+.empty-st p{margin:0 0 12px;color:var(--sec);font-size:15px;max-width:260px}
+.filled{background:var(--blue);color:#fff;font-weight:600;border-radius:14px;padding:0 24px;min-height:50px;font-size:17px}
+.filled:active{opacity:.7}
+body.empty canvas,body.empty .side,body.empty .foot{display:none}
+body:not(.empty) #empty{display:none}
+body.empty .stage{min-height:min(60vh,520px)}
 .stage.drag{box-shadow:inset 0 0 0 3px var(--blue)}
 canvas{max-width:100%;max-height:min(62vh,760px);display:block;touch-action:none;border-radius:6px;cursor:grab}
 canvas.grabbing{cursor:grabbing}
@@ -67,8 +76,8 @@ canvas.grabbing{cursor:grabbing}
 <main class="wrap">
   <div>
     <h1 class="lt">Text aufs Bild</h1>
-    <div class="stage" id="stage"><canvas id="cv" aria-label="Bild mit Text. Texte lassen sich mit dem Finger verschieben."></canvas><textarea id="inl" hidden wrap="off" rows="1" spellcheck="false" aria-label="Text direkt bearbeiten"></textarea></div>
-    <p class="foot">Text antippen und ziehen, nochmals antippen zum Bearbeiten, mit dem blauen Knopf drehen (auf dem Handy auch mit zwei Fingern). Foto auch per Drag & Drop oder Einfügen hinzufügen. Das Startbild ist ein Beispiel.</p>
+    <div class="stage" id="stage"><div class="empty-st" id="empty"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/></svg><h2>Wähle ein Foto</h2><p>Danach schreibst du Text darauf, verschiebst und drehst ihn.</p><button type="button" class="filled" id="pick2">Foto einfügen</button></div><canvas id="cv" aria-label="Bild mit Text. Texte lassen sich mit dem Finger verschieben."></canvas><textarea id="inl" hidden wrap="off" rows="1" spellcheck="false" aria-label="Text direkt bearbeiten"></textarea></div>
+    <p class="foot">Text antippen und ziehen, nochmals antippen zum Bearbeiten, mit dem runden Knopf darüber drehen (auf dem Handy auch mit zwei Fingern). Foto auch per Drag & Drop oder Einfügen hinzufügen.</p>
     <div id="out"><p class="foot">Falls der Download nicht startet: Bild lange drücken bzw. Rechtsklick und «Bild sichern» wählen.</p><img id="outimg" alt="Fertiges Bild"></div>
   </div>
 
@@ -202,16 +211,6 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 let img=null,texts=[],sel=0,hist=[],drag=null,showSel=true,spin=null,editing=-1;
 const HD=40,HR=14;
 
-function sample(){
-  const c=document.createElement('canvas');c.width=1200;c.height=1500;const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#ffb36b');g.addColorStop(.5,'#f0566e');g.addColorStop(1,'#33205e');
-  x.fillStyle=g;x.fillRect(0,0,1200,1500);
-  x.fillStyle='rgba(255,240,205,.92)';x.beginPath();x.arc(600,900,190,0,7);x.fill();
-  x.fillStyle='#26154a';x.beginPath();x.moveTo(0,1500);x.lineTo(0,1020);x.lineTo(280,760);x.lineTo(480,960);x.lineTo(720,680);x.lineTo(960,980);x.lineTo(1200,820);x.lineTo(1200,1500);x.fill();
-  x.fillStyle='#fff';x.beginPath();x.moveTo(720,680);x.lineTo(780,740);x.lineTo(748,752);x.lineTo(720,728);x.lineTo(684,742);x.closePath();x.fill();
-  return c;
-}
-let SAMPLE=sample();
 const W=()=>cv.width||1200,H=()=>cv.height||1500;
 const mk=(o={})=>Object.assign({text:'Neuer Text',font:'Inter',size:Math.round(W()/10),color:'#ffffff',stroke:'#000000',sw:0,bold:true,ital:false,shadow:true,bg:false,align:'center',rot:0,op:100,x:W()/2,y:H()/2},o);
 
@@ -233,13 +232,15 @@ function drawText(t,withSel){
     ctx.lineWidth=2*s;ctx.strokeStyle='#007aff';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,8*s):ctx.rect(x,y,w,h);ctx.stroke();
     ctx.fillStyle='#fff';[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,5*s,0,7);ctx.fill();ctx.stroke()});
     const hy=y-HD*s;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(0,hy+HR*s);ctx.stroke();
-    ctx.fillStyle='#007aff';ctx.beginPath();ctx.arc(0,hy,HR*s,0,7);ctx.fill();
-    ctx.strokeStyle='#fff';ctx.lineWidth=2.2*s;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,hy,6*s,-2.6,1.4);ctx.stroke();
-    const ex=6*s*Math.cos(1.4),ey=hy+6*s*Math.sin(1.4);ctx.beginPath();ctx.moveTo(ex-4*s,ey-1*s);ctx.lineTo(ex,ey);ctx.lineTo(ex+1*s,ey-4.5*s);ctx.stroke()}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,hy,HR*s,0,7);ctx.fill();ctx.stroke();
+    const R=6.5*s,t0=-Math.PI/4,t1=Math.PI*1.5,ex=0,ey=hy-R;
+    ctx.strokeStyle='#007aff';ctx.lineWidth=2.2*s;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,hy,R,t0,t1);ctx.stroke();
+    ctx.fillStyle='#007aff';ctx.beginPath();ctx.moveTo(ex+4.5*s,ey);ctx.lineTo(ex-1*s,ey-4*s);ctx.lineTo(ex-1*s,ey+4*s);ctx.closePath();ctx.fill()}
   ctx.restore();
 }
 function draw(){
-  const src=img||SAMPLE,w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
+  if(!img)return;
+  const src=img,w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   ctx.clearRect(0,0,w,h);ctx.drawImage(src,0,0,w,h);
   texts.forEach((t,i)=>{if(i!==editing)drawText(t,showSel&&i===sel)});
@@ -302,6 +303,7 @@ function undo(){const h=hist.pop();if(!h)return;const o=JSON.parse(h);texts=o.te
 
 /* Foto laden */
 $('pick').addEventListener('click',()=>$('file').click());
+$('pick2').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadImg(f);e.target.value=''});
 function loadImg(f){
   if(!f||!f.type.startsWith('image/'))return toast('Bitte ein Bild wählen');
@@ -309,7 +311,9 @@ function loadImg(f){
   im.onload=()=>{
     const ow=W(),oh=H();img=im;const nw=im.naturalWidth,nh=im.naturalHeight;
     texts.forEach(t=>{t.x=t.x/ow*nw;t.y=t.y/oh*nh;t.size=Math.max(8,Math.round(t.size*nw/ow))});
-    $('out').style.display='none';upd();toast('Foto geladen');
+    $('out').style.display='none';
+    if(document.body.classList.contains('empty')){document.body.classList.remove('empty');draw();texts=[mk({text:'Dein Text'})];sel=0;texts.forEach(loadFont)}
+    $('save').disabled=false;upd();toast('Foto geladen');
   };
   im.onerror=()=>toast('Dieses Format kann der Browser nicht lesen');
   im.src=URL.createObjectURL(f);
@@ -385,11 +389,8 @@ inl.addEventListener('blur',endEdit);
 inl.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.metaKey||e.ctrlKey))){e.preventDefault();inl.blur()}});
 
 /* Start */
-function start(d){
-  texts=[];draw();
-  texts=d?.texts?.length?d.texts:[mk({text:'Hallo Welt',font:'Bebas Neue',size:170,y:H()/2-105}),mk({text:'Zieh mich herum',font:'Caveat',size:96,y:H()/2+105})];
-  sel=Math.min(d?.sel|0,texts.length-1);
-  $('undo').disabled=true;upd();texts.forEach(loadFont);document.fonts.ready.then(draw);
+function start(){
+  texts=[];sel=0;$('undo').disabled=true;$('save').disabled=true;ui();
 }
 start({});
 addEventListener('resize',()=>{draw();placeInl()});
