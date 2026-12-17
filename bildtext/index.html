@@ -59,6 +59,7 @@ h1.lt+.stage{margin-top:12px}
 .stage.drag{box-shadow:inset 0 0 0 3px var(--blue)}
 canvas{max-width:100%;max-height:min(62vh,760px);display:block;touch-action:none;border-radius:6px;cursor:grab}
 canvas.grabbing{cursor:grabbing}
+#inl{position:absolute;z-index:2;margin:0;border:0;border-radius:6px;outline:2px solid #007aff;outline-offset:4px;resize:none;overflow:hidden;padding:0;line-height:1.15;white-space:pre;caret-color:#007aff;background:transparent;transform-origin:center;paint-order:stroke fill}
 .foot{font-size:13px;color:var(--sec);margin:8px 4px 0;line-height:1.35}
 #out{display:none;margin-top:12px}
 #out img{max-width:100%;display:block;border-radius:12px}
@@ -66,8 +67,8 @@ canvas.grabbing{cursor:grabbing}
 <main class="wrap">
   <div>
     <h1 class="lt">Text aufs Bild</h1>
-    <div class="stage" id="stage"><canvas id="cv" aria-label="Bild mit Text. Texte lassen sich mit dem Finger verschieben."></canvas></div>
-    <p class="foot">Text antippen und ziehen, mit dem blauen Knopf drehen (auf dem Handy auch mit zwei Fingern). Foto auch per Drag & Drop oder Einfügen hinzufügen. Das Startbild ist ein Beispiel.</p>
+    <div class="stage" id="stage"><canvas id="cv" aria-label="Bild mit Text. Texte lassen sich mit dem Finger verschieben."></canvas><textarea id="inl" hidden wrap="off" rows="1" spellcheck="false" aria-label="Text direkt bearbeiten"></textarea></div>
+    <p class="foot">Text antippen und ziehen, nochmals antippen zum Bearbeiten, mit dem blauen Knopf drehen (auf dem Handy auch mit zwei Fingern). Foto auch per Drag & Drop oder Einfügen hinzufügen. Das Startbild ist ein Beispiel.</p>
     <div id="out"><p class="foot">Falls der Download nicht startet: Bild lange drücken bzw. Rechtsklick und «Bild sichern» wählen.</p><img id="outimg" alt="Fertiges Bild"></div>
   </div>
 
@@ -198,7 +199,7 @@ const FONTS=['Inter','Montserrat','Oswald','Bebas Neue','Archivo Black','Playfai
 const COLORS=['#ffffff','#000000','#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#007aff','#5856d6','#af52de','#ff2d55','#a2845e'];
 const $=i=>document.getElementById(i);
 const cv=$('cv'),ctx=cv.getContext('2d');
-let img=null,texts=[],sel=0,hist=[],drag=null,showSel=true,spin=null;
+let img=null,texts=[],sel=0,hist=[],drag=null,showSel=true,spin=null,editing=-1;
 const HD=40,HR=14;
 
 function sample(){
@@ -241,7 +242,7 @@ function draw(){
   const src=img||SAMPLE,w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   ctx.clearRect(0,0,w,h);ctx.drawImage(src,0,0,w,h);
-  texts.forEach((t,i)=>drawText(t,showSel&&i===sel));
+  texts.forEach((t,i)=>{if(i!==editing)drawText(t,showSel&&i===sel)});
 }
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fill(el){const a=+el.min,b=+el.max;el.style.setProperty('--p',((el.value-a)/(b-a)*100)+'%')}
@@ -275,7 +276,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('fonts').innerHTML=FONTS.map(f=>`<button type="button" data-f="${f}"><b style="font-family:'${f}'">Aa</b><small>${f}</small></button>`).join('');
 $('fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!texts[sel])return;snap();texts[sel].font=b.dataset.f;loadFont(texts[sel]);upd()});
 $('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='add'){snap();texts.push(mk({y:H()*(.3+(texts.length%4)*.13)}));sel=texts.length-1;upd();$('seg').querySelector('[data-p=p-text]').click();$('txt').focus();$('txt').select();return}
+  if(b.id==='add'){snap();texts.push(mk({y:H()*(.3+(texts.length%4)*.13)}));sel=texts.length-1;upd();startEdit(sel,true);return}
   sel=+b.dataset.i;upd()});
 
 let typing=false;
@@ -338,13 +339,13 @@ cv.addEventListener('pointerdown',e=>{
   if(pts.size===2&&texts[sel]){drag=null;spin=null;pinch={d:dist(),s:texts[sel].size,a:ang(),r:texts[sel].rot};return}
   if(onHandle(p)){snap();spin=true;cv.setPointerCapture(e.pointerId);cv.classList.add('grabbing');return}
   const i=hit(p);if(i<0){return}
-  sel=i;snap();drag={dx:p.x-texts[i].x,dy:p.y-texts[i].y};cv.setPointerCapture(e.pointerId);cv.classList.add('grabbing');upd()});
+  const was=i===sel;sel=i;snap();drag={dx:p.x-texts[i].x,dy:p.y-texts[i].y,sx:p.x,sy:p.y,was};cv.setPointerCapture(e.pointerId);cv.classList.add('grabbing');upd()});
 cv.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;const p=pt(e);pts.set(e.pointerId,p);
   if(pinch&&pts.size===2){const t=texts[sel];t.size=Math.max(8,Math.round(pinch.s*dist()/pinch.d));t.rot=norm(pinch.r+(ang()-pinch.a)*180/Math.PI);draw();return}
   if(spin){const t=texts[sel];let r=Math.atan2(p.y-t.y,p.x-t.x)*180/Math.PI+90;r=norm(r);for(const k of[-180,-90,0,90,180])if(Math.abs(r-k)<4)r=k;t.rot=r===-180?180:r;draw();return}
   if(!drag)return;const t=texts[sel];t.x=p.x-drag.dx;t.y=p.y-drag.dy;draw()});
-const end=e=>{pts.delete(e.pointerId);if(pts.size<2&&pinch){pinch=null;ui()}if(spin){spin=null;ui()}drag=null;cv.classList.remove('grabbing')};
+const end=e=>{pts.delete(e.pointerId);if(pts.size<2&&pinch){pinch=null;ui()}if(spin){spin=null;ui()}if(drag&&drag.was&&e.type==='pointerup'){const q=pt(e);if(Math.hypot(q.x-drag.sx,q.y-drag.sy)<8*cv.width/(cv.clientWidth||cv.width))startEdit(sel)}drag=null;cv.classList.remove('grabbing')};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 addEventListener('keydown',e=>{
   const a=document.activeElement,tag=a?.tagName;if(tag==='TEXTAREA'||tag==='INPUT')return;
@@ -365,6 +366,24 @@ $('save').addEventListener('click',async()=>{
   try{const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Heruntergeladen')}catch{}
   $('outimg').src=u;$('out').style.display='block';
 });
+/* Direkt bearbeiten */
+const inl=$('inl');
+function placeInl(){
+  const t=texts[editing];if(!t)return;
+  const r=cv.getBoundingClientRect(),sr=st.getBoundingClientRect(),k=r.width/cv.width,fs=t.size*k,base=Math.max(fs,16),sc=fs/base,m=measure(t);
+  Object.assign(inl.style,{left:(r.left-sr.left+t.x*k)+'px',top:(r.top-sr.top+t.y*k)+'px',fontSize:base+'px',fontFamily:`"${t.font}",sans-serif`,fontWeight:t.bold?700:400,fontStyle:t.ital?'italic':'normal',color:t.color,textAlign:t.align,opacity:t.op/100,
+    width:(m.w/t.size*base+base*.8)+'px',height:(m.h/t.size*base+base*.1)+'px',transform:`translate(-50%,-50%) rotate(${t.rot}deg) scale(${sc})`,
+    webkitTextStroke:t.sw?`${t.sw*2/100*base}px ${t.stroke}`:'0px transparent',textShadow:t.shadow?`0 ${base*.04}px ${base*.12}px rgba(0,0,0,.5)`:'none',background:t.bg?'rgba(0,0,0,.55)':'transparent'});
+}
+function startEdit(i,all){
+  const t=texts[i];if(!t)return;if(editing!==i)snap();editing=i;sel=i;inl.value=t.text;inl.hidden=false;placeInl();draw();ui();
+  inl.focus({preventScroll:true});if(all)inl.select();else inl.setSelectionRange(t.text.length,t.text.length);
+}
+function endEdit(){if(editing<0)return;editing=-1;inl.hidden=true;upd()}
+inl.addEventListener('input',()=>{const t=texts[editing];if(!t)return;t.text=inl.value;loadFont(t);placeInl();draw();ui()});
+inl.addEventListener('blur',endEdit);
+inl.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.metaKey||e.ctrlKey))){e.preventDefault();inl.blur()}});
+
 /* Start */
 function start(d){
   texts=[];draw();
@@ -373,7 +392,8 @@ function start(d){
   $('undo').disabled=true;upd();texts.forEach(loadFont);document.fonts.ready.then(draw);
 }
 start({});
-addEventListener('resize',draw);
+addEventListener('resize',()=>{draw();placeInl()});
+cv.addEventListener('dblclick',e=>{const i=hit(pt(e));if(i>=0)startEdit(i)});
 }
 </script>
 </body>
