@@ -67,7 +67,7 @@ canvas.grabbing{cursor:grabbing}
   <div>
     <h1 class="lt">Text aufs Bild</h1>
     <div class="stage" id="stage"><canvas id="cv" aria-label="Bild mit Text. Texte lassen sich mit dem Finger verschieben."></canvas></div>
-    <p class="foot">Text antippen und ziehen. Foto auch per Drag & Drop oder Einfügen hinzufügen. Das Startbild ist ein Beispiel.</p>
+    <p class="foot">Text antippen und ziehen, mit dem blauen Knopf drehen (auf dem Handy auch mit zwei Fingern). Foto auch per Drag & Drop oder Einfügen hinzufügen. Das Startbild ist ein Beispiel.</p>
     <div id="out"><p class="foot">Falls der Download nicht startet: Bild lange drücken bzw. Rechtsklick und «Bild sichern» wählen.</p><img id="outimg" alt="Fertiges Bild"></div>
   </div>
 
@@ -198,7 +198,8 @@ const FONTS=['Inter','Montserrat','Oswald','Bebas Neue','Archivo Black','Playfai
 const COLORS=['#ffffff','#000000','#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#007aff','#5856d6','#af52de','#ff2d55','#a2845e'];
 const $=i=>document.getElementById(i);
 const cv=$('cv'),ctx=cv.getContext('2d');
-let img=null,texts=[],sel=0,hist=[],drag=null,showSel=true;
+let img=null,texts=[],sel=0,hist=[],drag=null,showSel=true,spin=null;
+const HD=40,HR=14;
 
 function sample(){
   const c=document.createElement('canvas');c.width=1200;c.height=1500;const x=c.getContext('2d');
@@ -229,7 +230,11 @@ function drawText(t,withSel){
   });
   if(withSel){ctx.globalAlpha=1;const s=cv.width/(cv.clientWidth||cv.width),p=10*s,x=-m.w/2-p,y=-m.h/2-p,w=m.w+2*p,h=m.h+2*p;
     ctx.lineWidth=2*s;ctx.strokeStyle='#007aff';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,8*s):ctx.rect(x,y,w,h);ctx.stroke();
-    ctx.fillStyle='#fff';[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,5*s,0,7);ctx.fill();ctx.stroke()})}
+    ctx.fillStyle='#fff';[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,5*s,0,7);ctx.fill();ctx.stroke()});
+    const hy=y-HD*s;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(0,hy+HR*s);ctx.stroke();
+    ctx.fillStyle='#007aff';ctx.beginPath();ctx.arc(0,hy,HR*s,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2.2*s;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,hy,6*s,-2.6,1.4);ctx.stroke();
+    const ex=6*s*Math.cos(1.4),ey=hy+6*s*Math.sin(1.4);ctx.beginPath();ctx.moveTo(ex-4*s,ey-1*s);ctx.lineTo(ex,ey);ctx.lineTo(ex+1*s,ey-4.5*s);ctx.stroke()}
   ctx.restore();
 }
 function draw(){
@@ -323,17 +328,23 @@ function hit(p){
     if(Math.abs(lx)<=m.w/2+pad&&Math.abs(ly)<=m.h/2+pad)return i}
   return -1;
 }
+const ang=()=>{const [a,b]=[...pts.values()];return Math.atan2(b.y-a.y,b.x-a.x)};
+const norm=r=>Math.round(((r%360)+540)%360-180);
+function onHandle(p){const t=texts[sel];if(!t||!showSel)return false;const m=measure(t),s=cv.width/(cv.clientWidth||cv.width),ly=-m.h/2-10*s-HD*s,a=t.rot*Math.PI/180;
+  const hx=t.x-ly*Math.sin(a),hy=t.y+ly*Math.cos(a);return Math.hypot(p.x-hx,p.y-hy)<=24*s}
 const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 cv.addEventListener('pointerdown',e=>{
   const p=pt(e);pts.set(e.pointerId,p);
-  if(pts.size===2&&texts[sel]){drag=null;pinch={d:dist(),s:texts[sel].size};return}
+  if(pts.size===2&&texts[sel]){drag=null;spin=null;pinch={d:dist(),s:texts[sel].size,a:ang(),r:texts[sel].rot};return}
+  if(onHandle(p)){snap();spin=true;cv.setPointerCapture(e.pointerId);cv.classList.add('grabbing');return}
   const i=hit(p);if(i<0){return}
   sel=i;snap();drag={dx:p.x-texts[i].x,dy:p.y-texts[i].y};cv.setPointerCapture(e.pointerId);cv.classList.add('grabbing');upd()});
 cv.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;const p=pt(e);pts.set(e.pointerId,p);
-  if(pinch&&pts.size===2){texts[sel].size=Math.max(8,Math.round(pinch.s*dist()/pinch.d));draw();return}
+  if(pinch&&pts.size===2){const t=texts[sel];t.size=Math.max(8,Math.round(pinch.s*dist()/pinch.d));t.rot=norm(pinch.r+(ang()-pinch.a)*180/Math.PI);draw();return}
+  if(spin){const t=texts[sel];let r=Math.atan2(p.y-t.y,p.x-t.x)*180/Math.PI+90;r=norm(r);for(const k of[-180,-90,0,90,180])if(Math.abs(r-k)<4)r=k;t.rot=r===-180?180:r;draw();return}
   if(!drag)return;const t=texts[sel];t.x=p.x-drag.dx;t.y=p.y-drag.dy;draw()});
-const end=e=>{pts.delete(e.pointerId);if(pts.size<2&&pinch){pinch=null;ui()}drag=null;cv.classList.remove('grabbing')};
+const end=e=>{pts.delete(e.pointerId);if(pts.size<2&&pinch){pinch=null;ui()}if(spin){spin=null;ui()}drag=null;cv.classList.remove('grabbing')};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 addEventListener('keydown',e=>{
   const a=document.activeElement,tag=a?.tagName;if(tag==='TEXTAREA'||tag==='INPUT')return;
@@ -357,7 +368,7 @@ $('save').addEventListener('click',async()=>{
 /* Start */
 function start(d){
   texts=[];draw();
-  texts=d?.texts?.length?d.texts:[mk({text:'Hallo Welt',font:'Bebas Neue',size:170,y:H()/2-70}),mk({text:'Zieh mich herum',font:'Caveat',size:96,y:H()/2+75})];
+  texts=d?.texts?.length?d.texts:[mk({text:'Hallo Welt',font:'Bebas Neue',size:170,y:H()/2-105}),mk({text:'Zieh mich herum',font:'Caveat',size:96,y:H()/2+105})];
   sel=Math.min(d?.sel|0,texts.length-1);
   $('undo').disabled=true;upd();texts.forEach(loadFont);document.fonts.ready.then(draw);
 }
