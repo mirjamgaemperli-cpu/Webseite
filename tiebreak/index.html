@@ -95,7 +95,8 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
 .meta div{font-size:14px;color:var(--mute)}
 .meta b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;color:var(--ink)}
 #fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
-.again{background:transparent;color:#fff;border:2px solid #fff;padding:0 22px;margin:20px auto 0;display:block}
+.again{background:var(--ball);color:#18241C;font-size:20px;font-weight:700;min-height:56px;padding:0 32px;margin:26px auto 0;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.again:hover{filter:brightness(1.05)}
 </style>
 <canvas id="fx" aria-hidden="true"></canvas>
 
@@ -229,8 +230,8 @@ const lost=()=>{
 };
 
 const reveal=()=>{
- st.innerHTML=`<article class="voucher"><div class="vtop"><span class="big">Gutschein</span><span>Weihnachten 2026 · Sieg ${me} : ${gift}</span></div><div class="vbody"><h1>3 Tennis-Trainingstage</h1><div class="where">in der Rafa Nadal Academy, Mallorca</div><p>Drei Tage Training auf Sand, Sonne über Mallorca und Tennis wie die Profis, dort, wo Rafa selbst trainiert. Von Herzen frohe Weihnachten!</p><div class="meta"><div>Für<b>Mami</b></div><div>Von<b>Mirjam, Philipp, Adi</b></div><div>Datum<b>10.–17. April 2027</b></div></div></div></article><button class="again" id="again">Nochmal spielen</button>`;
- document.getElementById('again').onclick=reset;
+ st.innerHTML=`<article class="voucher"><div class="vtop"><span class="big">Gutschein</span><span>Weihnachten 2026 · Sieg ${me} : ${gift}</span></div><div class="vbody"><h1>3 Tennis-Trainingstage</h1><div class="where">in der Rafa Nadal Academy, Mallorca</div><p>Drei Tage Training auf Sand, Sonne über Mallorca und Tennis wie die Profis, dort, wo Rafa selbst trainiert. Von Herzen frohe Weihnachten!</p><div class="meta"><div>Für<b>Mami</b></div><div>Von<b>Mirjam, Philipp, Adi</b></div><div>Datum<b>10.–17. April 2027</b></div></div></div></article><button class="again" id="again"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>Nochmals spielen</button>`;
+ document.getElementById('again').onclick=()=>{pock();reset();scrollTo({top:0,behavior:'smooth'})};
  confetti();fanfare();crowd(4.5,0.3);setTimeout(()=>play('sieg'),900);
 };
 
