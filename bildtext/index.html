@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Text aufs Bild</title>
+<meta name="claude:search" content="Eine Web-App im iOS-Stil, um ein eigenes Bild hochzuladen und Text darauf zu platzieren. Man tippt Text ein, wählt aus mehreren Schriftarten, Grösse, Farbe, Kontur und Schatten, zieht den Text mit dem Finger an die gewünschte Stelle und sichert das Bild als PNG. Mobile first gestaltet nach Apples Human Interface Guidelines, ähnlich der Text-Funktion in der Fotos-App oder einem einfachen Meme-Generator.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=Montserrat:wght@400;800&family=Oswald:wght@400;700&family=Pacifico&family=Lobster&family=Caveat:wght@400;700&family=Permanent+Marker&family=Roboto+Mono:wght@400;700&family=Merriweather:wght@400;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+--label:light-dark(#000,#fff);--sec:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--sep:light-dark(rgba(60,60,67,.29),rgba(84,84,88,.65));
+--blue:light-dark(#007aff,#0a84ff);--red:light-dark(#ff3b30,#ff453a);--green:light-dark(#34c759,#30d158);--bar:light-dark(rgba(249,249,249,.8),rgba(29,29,31,.8))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--label);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px;min-width:44px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:10;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);padding-top:env(safe-area-inset-top)}
+.nav-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px;padding:0 max(8px,env(safe-area-inset-left))}
+.nav h1{font-size:17px;font-weight:600;margin:0;text-align:center;white-space:nowrap}
+.nav .l{display:flex;justify-self:start}.nav .r{display:flex;justify-self:end;gap:2px}
+.nb{color:var(--blue);display:inline-flex;align-items:center;gap:4px;padding:0 8px;font-size:17px;border-radius:10px}
+.nb:active{opacity:.4}.nb:disabled{color:var(--sec);opacity:.5}
+.nb.b{font-weight:600}
+</style>
+<header class="nav">
+  <div class="nav-in">
+    <div class="l"><button type="button" class="nb" id="pick" aria-label="Foto wählen"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/></svg>Foto</button></div>
+    <h1>Text aufs Bild</h1>
+    <div class="r">
+      <button type="button" class="nb" id="undo" aria-label="Rückgängig"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button type="button" class="nb b" id="save">Sichern</button>
+    </div>
+  </div>
+  <input type="file" id="file" accept="image/*" hidden>
+</header>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left)) 32px;display:grid;gap:16px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 360px;align-items:start;padding-top:20px}.side{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;padding-bottom:16px}}
+.stage{background:light-dark(#e5e5ea,#1c1c1e);border-radius:16px;display:grid;place-items:center;padding:10px;min-height:240px;position:relative;overflow:hidden}
+.stage.drag{box-shadow:inset 0 0 0 3px var(--blue)}
+canvas{max-width:100%;max-height:min(62vh,760px);display:block;touch-action:none;border-radius:6px;cursor:grab}
+canvas.grabbing{cursor:grabbing}
+.foot{font-size:13px;color:var(--sec);margin:8px 4px 0;line-height:1.35}
+#out{display:none;margin-top:12px}
+#out img{max-width:100%;display:block;border-radius:12px}
+</style>
+<main class="wrap">
+  <div>
+    <div class="stage" id="stage"><canvas id="cv" aria-label="Bild mit Text. Texte lassen sich mit dem Finger verschieben."></canvas></div>
+    <p class="foot">Text antippen und ziehen. Foto auch per Drag & Drop oder Einfügen hinzufügen. Das Startbild ist ein Beispiel.</p>
+    <div id="out"><p class="foot">Falls der Download nicht startet: Bild lange drücken bzw. Rechtsklick und «Bild sichern» wählen.</p><img id="outimg" alt="Fertiges Bild"></div>
+  </div>
+
+<style>
+.side{display:grid;gap:18px;align-content:start}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;height:36px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--fill);font-size:15px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.sel{background:var(--blue);color:#fff;font-weight:600}
+.chip.add{color:var(--blue);font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg button{min-height:32px;border-radius:7px;font-size:13px;font-weight:500}
+.seg button[aria-selected=true]{background:light-dark(#fff,#636366);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.h{font-size:13px;color:var(--sec);text-transform:none;margin:0 16px 6px}
+.grp{background:var(--card);border-radius:12px;overflow:hidden}
+.rw{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 16px;position:relative}
+.rw+.rw::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.rw>span{flex:1}
+.rw output{color:var(--sec);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.rw.col{flex-direction:column;align-items:stretch;gap:4px;padding:10px 16px}
+.rw.col .top{display:flex;justify-content:space-between}
+textarea{width:100%;border:0;background:transparent;resize:vertical;min-height:96px;padding:12px 16px;font-size:17px;line-height:1.35;display:block}
+textarea:focus-visible{outline:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,50%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;margin-top:-12px;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:16px;background:var(--fill);transition:background .2s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .2s}
+.sw input:checked+i{background:var(--green)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:3px solid var(--blue);outline-offset:2px}
+.fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}
+.fonts button{background:var(--fill);border-radius:12px;padding:10px 4px 8px;display:grid;gap:2px;justify-items:center;min-height:72px}
+.fonts b{font-size:26px;font-weight:400;line-height:1.1}
+.fonts small{font-size:11px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-family:-apple-system,system-ui,sans-serif}
+.fonts button.sel{box-shadow:inset 0 0 0 2px var(--blue);background:light-dark(rgba(0,122,255,.1),rgba(10,132,255,.2))}
+.sws{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px}
+.dot{width:32px;height:32px;min-width:32px;min-height:32px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+.dot.sel{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--blue)}
+.dot.pick{position:relative;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
+.dot.pick input{position:absolute;inset:-8px;opacity:0;cursor:pointer}
+.al{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex:1;max-width:200px}
+.al button{min-height:32px;border-radius:7px;display:grid;place-items:center}
+.al button[aria-pressed=true]{background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.al svg{width:20px;height:20px}
+.act{width:100%;text-align:left;padding:0 16px;color:var(--blue);display:flex;align-items:center;gap:12px}
+.act+.act{border-top:.5px solid var(--sep)}
+.act.dst{color:var(--red)}
+.act:active{background:var(--fill)}
+.act:disabled{color:var(--sec);opacity:.5}
+[hidden]{display:none!important}
+</style>
+<div class="side">
+  <div class="chips" id="layers" aria-label="Texte"></div>
+
+  <div class="seg" role="tablist" id="seg">
+    <button type="button" role="tab" data-p="p-text" aria-selected="true">Text</button>
+    <button type="button" role="tab" data-p="p-font" aria-selected="false">Schrift</button>
+    <button type="button" role="tab" data-p="p-style" aria-selected="false">Stil</button>
+    <button type="button" role="tab" data-p="p-pos" aria-selected="false">Anordnen</button>
+  </div>
+
+  <section id="p-text" role="tabpanel">
+    <p class="h">Text</p>
+    <div class="grp"><textarea id="txt" placeholder="Dein Text …" aria-label="Text"></textarea></div>
+    <p class="foot" style="margin:6px 16px 0">Mit Zeilenumbruch entstehen mehrere Zeilen.</p>
+  </section>
+
+  <section id="p-font" role="tabpanel" hidden>
+    <p class="h">Schriftart</p>
+    <div class="grp"><div class="fonts" id="fonts"></div></div>
+    <p class="h" style="margin-top:18px">Grösse</p>
+    <div class="grp">
+      <div class="rw col"><div class="top"><span>Schriftgrösse</span><output id="size-o"></output></div><input type="range" id="size" min="8" max="400" step="1" aria-label="Schriftgrösse"></div>
+      <label class="rw"><span>Fett</span><span class="sw"><input type="checkbox" id="bold"><i></i></span></label>
+      <label class="rw"><span>Kursiv</span><span class="sw"><input type="checkbox" id="ital"><i></i></span></label>
+    </div>
+  </section>
+
+  <section id="p-style" role="tabpanel" hidden>
+    <p class="h">Textfarbe</p>
+    <div class="grp"><div class="sws" id="sw-col"></div></div>
+    <p class="h" style="margin-top:18px">Effekte</p>
+    <div class="grp">
+      <label class="rw"><span>Schatten</span><span class="sw"><input type="checkbox" id="shad"><i></i></span></label>
+      <label class="rw"><span>Hintergrund</span><span class="sw"><input type="checkbox" id="bg"><i></i></span></label>
+      <div class="rw col"><div class="top"><span>Kontur</span><output id="sw-o"></output></div><input type="range" id="sw" min="0" max="30" step="1" aria-label="Konturstärke"></div>
+    </div>
+    <p class="h" style="margin-top:18px">Konturfarbe</p>
+    <div class="grp"><div class="sws" id="sw-sc"></div></div>
+  </section>
+
+  <section id="p-pos" role="tabpanel" hidden>
+    <p class="h">Ausrichtung</p>
+    <div class="grp">
+      <div class="rw"><span>Zeilen</span><div class="al" id="al">
+        <button type="button" data-al="left" aria-label="Linksbündig"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+        <button type="button" data-al="center" aria-label="Zentriert"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+        <button type="button" data-al="right" aria-label="Rechtsbündig"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+      </div></div>
+      <div class="rw col"><div class="top"><span>Drehung</span><output id="rot-o"></output></div><input type="range" id="rot" min="-180" max="180" step="1" aria-label="Drehung"></div>
+      <div class="rw col"><div class="top"><span>Deckkraft</span><output id="op-o"></output></div><input type="range" id="op" min="10" max="100" step="1" aria-label="Deckkraft"></div>
+    </div>
+    <p class="h" style="margin-top:18px">Aktionen</p>
+    <div class="grp">
+      <button type="button" class="act" id="center"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>In die Mitte setzen</button>
+      <button type="button" class="act" id="dup"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Duplizieren</button>
+      <button type="button" class="act dst" id="del"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Text löschen</button>
+    </div>
+  </section>
+</div>
+</main>
+
+<style>
+#msg{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:light-dark(rgba(30,30,30,.88),rgba(235,235,245,.92));color:light-dark(#fff,#000);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#msg.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="msg" role="status"></div>
+
+<script>
+{
+const FONTS=['Inter','Montserrat','Oswald','Bebas Neue','Archivo Black','Playfair Display','Merriweather','Lobster','Pacifico','Caveat','Permanent Marker','Roboto Mono'];
+const COLORS=['#ffffff','#000000','#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#007aff','#5856d6','#af52de','#ff2d55','#a2845e'];
+const $=i=>document.getElementById(i);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let img=null,texts=[],sel=0,hist=[],drag=null,showSel=true;
+
+function sample(){
+  const c=document.createElement('canvas');c.width=1200;c.height=1500;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#ffb36b');g.addColorStop(.5,'#f0566e');g.addColorStop(1,'#33205e');
+  x.fillStyle=g;x.fillRect(0,0,1200,1500);
+  x.fillStyle='rgba(255,240,205,.92)';x.beginPath();x.arc(600,900,190,0,7);x.fill();
+  x.fillStyle='#26154a';x.beginPath();x.moveTo(0,1500);x.lineTo(0,1020);x.lineTo(280,760);x.lineTo(480,960);x.lineTo(720,680);x.lineTo(960,980);x.lineTo(1200,820);x.lineTo(1200,1500);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.moveTo(720,680);x.lineTo(780,740);x.lineTo(748,752);x.lineTo(720,728);x.lineTo(684,742);x.closePath();x.fill();
+  return c;
+}
+let SAMPLE=sample();
+const W=()=>cv.width||1200,H=()=>cv.height||1500;
+const mk=(o={})=>Object.assign({text:'Neuer Text',font:'Inter',size:Math.round(W()/10),color:'#ffffff',stroke:'#000000',sw:0,bold:true,ital:false,shadow:true,bg:false,align:'center',rot:0,op:100,x:W()/2,y:H()/2},o);
+
+function snap(){hist.push(JSON.stringify({texts,sel}));if(hist.length>80)hist.shift();$('undo').disabled=false}
+function fontStr(t){return `${t.ital?'italic ':''}${t.bold?'700 ':'400 '}${t.size}px "${t.font}"`}
+function measure(t){ctx.font=fontStr(t);const lines=t.text.split('\n'),lh=t.size*1.15;return{lines,lh,w:Math.max(1,...lines.map(l=>ctx.measureText(l).width)),h:lh*lines.length}}
+function drawText(t,withSel){
+  const m=measure(t);ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.rot*Math.PI/180);ctx.globalAlpha=t.op/100;
+  ctx.font=fontStr(t);ctx.textBaseline='middle';ctx.textAlign=t.align;
+  const ax=t.align==='left'?-m.w/2:t.align==='right'?m.w/2:0;
+  if(t.bg){const p=t.size*.3,r=t.size*.25,x=-m.w/2-p,y=-m.h/2-p*.6,w=m.w+2*p,h=m.h+p*1.2;ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()}
+  m.lines.forEach((l,i)=>{
+    const y=-m.h/2+m.lh*(i+.5);
+    if(t.sw>0){ctx.lineJoin='round';ctx.lineWidth=t.sw*2*t.size/100;ctx.strokeStyle=t.stroke;ctx.strokeText(l,ax,y)}
+    if(t.shadow){ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=t.size*.12;ctx.shadowOffsetY=t.size*.04}
+    ctx.fillStyle=t.color;ctx.fillText(l,ax,y);ctx.shadowColor='transparent';
+  });
+  if(withSel){ctx.globalAlpha=1;const s=cv.width/(cv.clientWidth||cv.width),p=10*s,x=-m.w/2-p,y=-m.h/2-p,w=m.w+2*p,h=m.h+2*p;
+    ctx.lineWidth=2*s;ctx.strokeStyle='#007aff';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,8*s):ctx.rect(x,y,w,h);ctx.stroke();
+    ctx.fillStyle='#fff';[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,5*s,0,7);ctx.fill();ctx.stroke()})}
+  ctx.restore();
+}
+function draw(){
+  const src=img||SAMPLE,w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  ctx.clearRect(0,0,w,h);ctx.drawImage(src,0,0,w,h);
+  texts.forEach((t,i)=>drawText(t,showSel&&i===sel));
+}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fill(el){const a=+el.min,b=+el.max;el.style.setProperty('--p',((el.value-a)/(b-a)*100)+'%')}
+function swatches(id,key){
+  const t=texts[sel],v=t?t[key]:'',custom=t&&!COLORS.includes(v.toLowerCase());
+  $(id).innerHTML=COLORS.map(c=>`<button type="button" class="dot${t&&v.toLowerCase()===c?' sel':''}" style="background:${c}" data-c="${c}" aria-label="Farbe ${c}"></button>`).join('')+
+  `<span class="dot pick${custom?' sel':''}" title="Eigene Farbe"><input type="color" data-k="${key}" value="${t?v:'#ffffff'}" aria-label="Eigene Farbe"></span>`;
+}
+function ui(){
+  const t=texts[sel];
+  $('layers').innerHTML=texts.map((x,i)=>`<button type="button" class="chip${i===sel?' sel':''}" data-i="${i}">${esc(x.text.split('\n')[0]||'(leer)')}</button>`).join('')+
+    `<button type="button" class="chip add" id="add"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg>Text</button>`;
+  ['txt','size','bold','ital','shad','bg','sw','rot','op','center','dup','del'].forEach(i=>$(i).disabled=!t);
+  swatches('sw-col','color');swatches('sw-sc','stroke');
+  if(!t){$('txt').value='';return}
+  if(document.activeElement!==$('txt'))$('txt').value=t.text;
+  $('size').max=Math.max(400,Math.round(cv.width/3));
+  [['size',t.size,'size-o',v=>v+' px'],['sw',t.sw,'sw-o',v=>v?v+' %':'Aus'],['rot',t.rot,'rot-o',v=>v+'°'],['op',t.op,'op-o',v=>v+' %']].forEach(([i,v,o,f])=>{$(i).value=v;$(o).textContent=f(v);fill($(i))});
+  [['bold','bold'],['ital','ital'],['shad','shadow'],['bg','bg']].forEach(([i,k])=>$(i).checked=t[k]);
+  document.querySelectorAll('#fonts button').forEach(b=>b.classList.toggle('sel',b.dataset.f===t.font));
+  document.querySelectorAll('[data-al]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.al===t.align));
+}
+function upd(){draw();ui()}
+function loadFont(t){document.fonts.load(fontStr(t),t.text||'Aa').then(draw).catch(()=>{})}
+function toast(s){const m=$('msg');m.textContent=s;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('on'),2000)}
+
+/* Tabs */
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $('seg').querySelectorAll('button').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.p).hidden=!on})});
+
+$('fonts').innerHTML=FONTS.map(f=>`<button type="button" data-f="${f}"><b style="font-family:'${f}'">Aa</b><small>${f}</small></button>`).join('');
+$('fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!texts[sel])return;snap();texts[sel].font=b.dataset.f;loadFont(texts[sel]);upd()});
+$('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='add'){snap();texts.push(mk({y:H()*(.3+(texts.length%4)*.13)}));sel=texts.length-1;upd();$('seg').querySelector('[data-p=p-text]').click();$('txt').focus();$('txt').select();return}
+  sel=+b.dataset.i;upd()});
+
+let typing=false;
+$('txt').addEventListener('input',e=>{const t=texts[sel];if(!t)return;if(!typing){snap();typing=true}t.text=e.target.value;loadFont(t);upd()});
+$('txt').addEventListener('blur',()=>typing=false);
+[['size','size'],['sw','sw'],['rot','rot'],['op','op']].forEach(([id,k])=>{
+  $(id).addEventListener('pointerdown',snap);$(id).addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))snap()});
+  $(id).addEventListener('input',e=>{const t=texts[sel];if(!t)return;t[k]=+e.target.value;upd()});
+});
+[['bold','bold'],['ital','ital'],['shad','shadow'],['bg','bg']].forEach(([id,k])=>$(id).addEventListener('change',e=>{const t=texts[sel];if(!t)return;snap();t[k]=e.target.checked;loadFont(t);upd()}));
+[['sw-col','color'],['sw-sc','stroke']].forEach(([id,k])=>{
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button[data-c]');const t=texts[sel];if(!b||!t)return;snap();t[k]=b.dataset.c;if(k==='stroke'&&!t.sw)t.sw=6;upd()});
+  $(id).addEventListener('focusin',e=>{if(e.target.type==='color')snap()});
+  $(id).addEventListener('input',e=>{const t=texts[sel];if(!t||e.target.type!=='color')return;t[k]=e.target.value;if(k==='stroke'&&!t.sw)t.sw=6;draw()});
+  $(id).addEventListener('change',e=>{if(e.target.type==='color')ui()});
+});
+$('al').addEventListener('click',e=>{const b=e.target.closest('button');const t=texts[sel];if(!b||!t)return;snap();t.align=b.dataset.al;upd()});
+$('center').addEventListener('click',()=>{const t=texts[sel];if(!t)return;snap();t.x=W()/2;t.y=H()/2;upd()});
+$('dup').addEventListener('click',()=>{const t=texts[sel];if(!t)return;snap();const s=W()/30;texts.push({...t,x:t.x+s,y:t.y+s});sel=texts.length-1;upd();toast('Dupliziert')});
+$('del').addEventListener('click',()=>{if(!texts[sel])return;snap();texts.splice(sel,1);sel=Math.max(0,sel-1);upd();toast('Text gelöscht')});
+$('undo').addEventListener('click',undo);
+function undo(){const h=hist.pop();if(!h)return;const o=JSON.parse(h);texts=o.texts;sel=o.sel;texts.forEach(loadFont);upd();$('undo').disabled=!hist.length}
+
+/* Foto laden */
+$('pick').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadImg(f);e.target.value=''});
+function loadImg(f){
+  if(!f||!f.type.startsWith('image/'))return toast('Bitte ein Bild wählen');
+  const im=new Image();
+  im.onload=()=>{
+    const ow=W(),oh=H();img=im;const nw=im.naturalWidth,nh=im.naturalHeight;
+    texts.forEach(t=>{t.x=t.x/ow*nw;t.y=t.y/oh*nh;t.size=Math.max(8,Math.round(t.size*nw/ow))});
+    $('out').style.display='none';upd();toast('Foto geladen');
+  };
+  im.onerror=()=>toast('Dieses Format kann der Browser nicht lesen');
+  im.src=URL.createObjectURL(f);
+}
+const st=$('stage');
+['dragenter','dragover'].forEach(n=>st.addEventListener(n,e=>{e.preventDefault();st.classList.add('drag')}));
+['dragleave','drop'].forEach(n=>st.addEventListener(n,e=>{e.preventDefault();st.classList.remove('drag')}));
+st.addEventListener('drop',e=>loadImg(e.dataTransfer.files[0]));
+addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)loadImg(it.getAsFile())});
+
+/* Ziehen & Pinch */
+const pts=new Map();let pinch=null;
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+function hit(p){
+  for(let i=texts.length-1;i>=0;i--){const t=texts[i],m=measure(t),a=-t.rot*Math.PI/180,dx=p.x-t.x,dy=p.y-t.y;
+    const lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a),pad=Math.max(t.size*.3,22*cv.width/(cv.clientWidth||cv.width));
+    if(Math.abs(lx)<=m.w/2+pad&&Math.abs(ly)<=m.h/2+pad)return i}
+  return -1;
+}
+const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.addEventListener('pointerdown',e=>{
+  const p=pt(e);pts.set(e.pointerId,p);
+  if(pts.size===2&&texts[sel]){drag=null;pinch={d:dist(),s:texts[sel].size};return}
+  const i=hit(p);if(i<0){return}
+  sel=i;snap();drag={dx:p.x-texts[i].x,dy:p.y-texts[i].y};cv.setPointerCapture(e.pointerId);cv.classList.add('grabbing');upd()});
+cv.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;const p=pt(e);pts.set(e.pointerId,p);
+  if(pinch&&pts.size===2){texts[sel].size=Math.max(8,Math.round(pinch.s*dist()/pinch.d));draw();return}
+  if(!drag)return;const t=texts[sel];t.x=p.x-drag.dx;t.y=p.y-drag.dy;draw()});
+const end=e=>{pts.delete(e.pointerId);if(pts.size<2&&pinch){pinch=null;ui()}drag=null;cv.classList.remove('grabbing')};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+addEventListener('keydown',e=>{
+  const a=document.activeElement,tag=a?.tagName;if(tag==='TEXTAREA'||tag==='INPUT')return;
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();return}
+  const t=texts[sel];if(!t)return;const s=e.shiftKey?W()/20:W()/200,d={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];
+  if(d&&(a===document.body||a===cv)){e.preventDefault();snap();t.x+=d[0];t.y+=d[1];draw()}
+});
+
+/* Sichern */
+$('save').addEventListener('click',async()=>{
+  showSel=false;draw();const blob=await new Promise(r=>cv.toBlob(r,'image/png'));showSel=true;draw();
+  const name='bild-mit-text.png',file=new File([blob],name,{type:'image/png'});
+  const touch=matchMedia('(pointer:coarse)').matches;
+  if(touch&&navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file]});return}catch(err){if(err?.name==='AbortError')return}
+  }
+  const u=URL.createObjectURL(blob);
+  try{const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Bild gesichert')}catch{}
+  $('outimg').src=u;$('out').style.display='block';
+});
+/* Start */
+function start(d){
+  texts=d?.texts?.length?d.texts:[mk({text:'Hallo Welt',font:'Bebas Neue',size:170,y:300}),mk({text:'Zieh mich herum',font:'Caveat',size:96,y:1300})];
+  sel=Math.min(d?.sel|0,texts.length-1);
+  $('undo').disabled=true;upd();texts.forEach(loadFont);document.fonts.ready.then(draw);
+}
+start({});
+addEventListener('resize',draw);
+}
+</script>
+</body>
+</html>
