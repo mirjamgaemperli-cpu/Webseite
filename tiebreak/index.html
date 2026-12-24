@@ -185,6 +185,10 @@ const crowd=(dur,vol)=>{if(muted||!audio())return;const t=ac.currentTime,n=noise
 const buzz=()=>{if(muted||!audio())return;const t=ac.currentTime;tone(392,t,0.18,'square',0.12);tone(294,t+0.2,0.3,'square',0.12)};
 const fanfare=()=>{if(muted||!audio())return;const t=ac.currentTime;[523,659,784,1047].forEach((f,k)=>tone(f,t+k*0.16,k<3?0.22:0.8,'triangle',0.3));tone(1568,t+0.48,0.8,'sine',0.08)};
 const sad=()=>{if(muted||!audio())return;const t=ac.currentTime;[392,370,349,262].forEach((f,k)=>tone(f,t+k*0.35,k<3?0.32:0.9,'sawtooth',0.08,k<3?null:220))};
+const base=/mirjamgaemperli/.test(location.hostname)?'/tiebreak/audio/':'audio/';
+const AB={};
+const loadAB=()=>{if(!audio())return;['applaus-kurz','applaus-lang'].forEach(k=>{if(k in AB)return;AB[k]=null;fetch(base+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(x=>new Promise((ok,no)=>ac.decodeAudioData(x,ok,no))).then(d=>{AB[k]=d}).catch(()=>{delete AB[k]})})};
+const clip=(k,vol)=>{if(muted||!audio()||!AB[k])return false;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=vol;s.buffer=AB[k];s.connect(g).connect(ac.destination);s.start();return true};
 let cb=null;
 const clap=(dur,rate,vol)=>{if(muted||!audio())return;if(!cb){cb=ac.createBuffer(1,Math.floor(ac.sampleRate*0.06),ac.sampleRate);const d=cb.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.exp(-k/(ac.sampleRate*0.008))}const t=ac.currentTime,out=ac.createGain();out.gain.value=vol;out.connect(ac.destination);const n=Math.floor(dur*rate);for(let k=0;k<n;k++){const at=Math.pow(Math.random(),1.25)*dur,fade=1-at/dur*0.85,src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=cb;src.playbackRate.value=0.8+Math.random()*0.5;bp.type='bandpass';bp.frequency.value=900+Math.random()*1800;bp.Q.value=1.4;g.gain.value=(0.35+Math.random()*0.65)*fade;src.connect(bp).connect(g).connect(out);src.start(t+0.05+at)}};
 const drum=()=>{if(muted||!audio())return;const t=ac.currentTime,n=noise(1.4),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=0.8;g.gain.setValueAtTime(0.0001,t);for(let k=0;k<1.3;k+=0.035){const v=0.06+0.3*(k/1.3);g.gain.setValueAtTime(v,t+k);g.gain.exponentialRampToValueAtTime(0.01,t+k+0.03)}n.connect(bp).connect(g).connect(ac.destination);n.start(t);tone(110,t+1.3,0.35,'sine',0.5,60);const c=noise(0.4),hp=ac.createBiquadFilter(),cg=ac.createGain();hp.type='highpass';hp.frequency.value=5000;cg.gain.setValueAtTime(0.25,t+1.3);cg.gain.exponentialRampToValueAtTime(0.001,t+1.7);c.connect(hp).connect(cg).connect(ac.destination);c.start(t+1.3)};
@@ -194,7 +198,7 @@ const call=who=>{if(status().startsWith('Matchball'))drum()};
 
 const intro=()=>{
  st.innerHTML=`<section class="card pop"><p class="kick">Frohe Weihnachten, Mami!</p><h1>Dein Geschenk fordert dich zum Match-Tiebreak.</h1><p>Pro Frage gibt es genau einen Punkt und nur einen Versuch: Ist deine Antwort richtig, gehört der Punkt dir. Ist sie falsch, holt ihn das Geschenk. Wer zuerst 10 Punkte mit 2 Punkten Vorsprung hat, gewinnt. Erst wenn du siegst, darfst du auspacken.</p><button class="go" id="go">Aufschlag!</button></section>`;
- document.getElementById('go').onclick=()=>{audio();whistle();setTimeout(()=>clap(1.2,30,0.6),350);ask()};
+ document.getElementById('go').onclick=()=>{audio();loadAB();whistle();setTimeout(()=>{if(!clip('applaus-kurz',0.5))clap(1.2,30,0.6)},350);ask()};
 };
 
 const ask=()=>{
@@ -216,7 +220,7 @@ const pick=b=>{
   return;
  }
  b.classList.add('right');st.querySelectorAll('.opt').forEach(x=>x.disabled=true);
- me++;i++;hit(true);score('me');pock();if(!done(me,gift)){clap(1.8,45,0.8);setTimeout(()=>call('mami'),700)}
+ me++;i++;hit(true);score('me');pock();if(!done(me,gift)){if(!clip('applaus-kurz',0.9))clap(1.8,45,0.8);setTimeout(()=>call('mami'),700)}
  const win=done(me,gift);
  m.className='msg yes';m.textContent=win?'Matchball verwandelt!':'Gewinnschlag! Punkt für dich.';
  setTimeout(win?reveal:ask,1300);
@@ -233,7 +237,7 @@ const lost=()=>{
 const reveal=()=>{
  st.innerHTML=`<article class="voucher"><div class="vtop"><span class="big">Gutschein</span><span>Weihnachten 2026 · Sieg ${me} : ${gift}</span></div><div class="vbody"><h1>3 Tennis-Trainingstage</h1><div class="where">in der Rafa Nadal Academy, Mallorca</div><p>Drei Tage Training auf Sand, Sonne über Mallorca und Tennis wie die Profis, dort, wo Rafa selbst trainiert. Von Herzen frohe Weihnachten!</p><div class="meta"><div>Für<b>Mami</b></div><div>Von<b>Mirjam, Philipp, Adi</b></div><div>Datum<b>10.–17. April 2027</b></div></div></div></article><button class="again" id="again"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>Nochmals spielen</button>`;
  document.getElementById('again').onclick=()=>{pock();reset();scrollTo({top:0,behavior:'smooth'})};
- confetti();fanfare();clap(4.5,70,0.9);crowd(4.5,0.12);
+ confetti();fanfare();if(!clip('applaus-lang',1))clap(4.5,70,0.9);
 };
 
 const cv=document.getElementById('fx'),cx=cv.getContext('2d');
